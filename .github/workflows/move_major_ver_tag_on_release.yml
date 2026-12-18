@@ -22,6 +22,7 @@ jobs:
         with:
           # Fetch all history for all branches and tags
           fetch-depth: 0
+          persist-credentials: false
 
       # Configures the git user config. This is necessary when making changes
       # to a git repository.

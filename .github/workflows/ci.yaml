@@ -23,7 +23,9 @@ jobs:
     steps:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/set_up_runner
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/set_up_runner
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - name: bazelisk cache
@@ -59,11 +61,12 @@ jobs:
           # check out the complete history because
           # shallow clones fail the tests, see https://github.com/NixOS/flake-compat/issues/95
           fetch-depth: 0
-      - uses: ./.github/actions/set_up_runner
+          persist-credentials: false
+      - uses: $/.github/actions/set_up_runner
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Execute in directory with shell.nix
-        uses: ./
+        uses: $/
         with:
           verbose: true
           # Demonstrate passing a directory that contains a shell.nix.
@@ -89,7 +92,7 @@ jobs:
           [[ "${output}" == "${expected}" ]] || \
             (echo >&2 "Ouptput from integration test does not match:" "${output}"; exit 1)
       - name: Execute in directory without shell.nix
-        uses: ./
+        uses: $/
         with:
           verbose: true
           # Demonstrate passing a path to a shell.nix.
@@ -109,7 +112,7 @@ jobs:
           [[ "${output}" == "${expected}" ]] || \
             (echo >&2 "Ouptput from integration test does not match:" "${output}"; exit 1)
       - name: Execute without recommended shell flags
-        uses: ./
+        uses: $/
         with:
           verbose: true
           derivation-path: ./tests/integration_tests
@@ -135,7 +138,7 @@ jobs:
       - name: Execute with recommended shell flags
         # This step should fail. We will confirm that it failed as expected in the next step.
         continue-on-error: true 
-        uses: ./
+        uses: $/
         with:
           verbose: true
           derivation-path: ./tests/integration_tests
@@ -155,7 +158,7 @@ jobs:
           echo "SUCCESS"
       - name: Execute with output
         id: sample
-        uses: ./
+        uses: $/
         with:
           derivation-path: ./tests/integration_tests
           pure: false
@@ -164,11 +167,13 @@ jobs:
       - name: Confirm that output was propagated
         shell: bash
         run: |-
-          actual='${{ steps.sample.outputs.what }}'
+          actual='${STEPS_SAMPLE_OUTPUTS_WHAT}'
           if [[ "$actual" != 'thing' ]]; then
             echo >&2 "The output from \`sample\` was wrong. Wanted \`thing\` but got \`${actual}\`"
             exit 1
           fi
+        env:
+          STEPS_SAMPLE_OUTPUTS_WHAT: ${{ steps.sample.outputs.what }}
 
 
   all_ci_tests:
